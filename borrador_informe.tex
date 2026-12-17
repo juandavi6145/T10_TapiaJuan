@@ -1,0 +1,62 @@
+\documentclass[10pt,letterpaper]{article}
+% Plantilla del curso: formato carta y márgenes originales.
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\IfFileExists{spanish.ldf}{\usepackage[spanish]{babel}\usepackage{csquotes}}{}
+\usepackage{amsmath,amsfonts,amssymb,mathtools,bm}
+% Se conserva el formato autor-año. En instalaciones sin biblatex, natbib
+% y BibTeX permiten compilar el mismo contenido con una apariencia equivalente.
+\newif\ifconbiblatex
+\IfFileExists{biblatex.sty}{%
+  \conbiblatextrue
+  \usepackage[backend=biber,style=authoryear,natbib=true,doi=false,isbn=false,
+    url=false,sorting=nyt,giveninits=true,uniquename=false,maxbibnames=15,
+    maxcitenames=2,dashed=false]{biblatex}
+  \addbibresource{bibfile.bib}
+}{%
+  \conbiblatexfalse
+  \usepackage[authoryear,round]{natbib}
+}
+\usepackage{graphicx,booktabs,verbatim,float,titlesec}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[right=2cm,left=2.5cm,top=2.5cm,bottom=2.0cm,headsep=1cm,footskip=1.5cm]{geometry}
+\usepackage{lmodern}
+\usepackage{hyperref}
+\hypersetup{pdfauthor={Juan Tapia Cerrudo},
+  pdftitle={Test 10: Experimento controlado en PyTorch},
+  pdfsubject={Herramientas Computacionales para Ingenieria II},
+  hidelinks}
+\graphicspath{{figures/}}
+\title{Test 10: Experimento controlado en PyTorch}
+\author{Juan Tapia Cerrudo\\
+ {\footnotesize Departamento de Ingeniería en Obras Civiles, Universidad de Santiago de Chile}\\
+ {\footnotesize Herramientas Computacionales para Ingeniería II}}
+\date{17 de diciembre de 2026}
+\setlength{\parskip}{1pt}
+\titlespacing*{\section}{0pt}{2.0ex plus .3ex minus .2ex}{1.0ex}
+\titlespacing*{\subsection}{0pt}{1.6ex plus .3ex minus .2ex}{0.9ex}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{4pt}
+\setlength{\belowcaptionskip}{3pt}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{document}
+\renewcommand{\abstractname}{Resumen}
+\renewcommand{\figurename}{Figura}
+\renewcommand{\tablename}{Cuadro}
+\renewcommand{\refname}{Referencias}
+\maketitle
+\vspace{-8pt}
+\input{main_sections}
+\ifconbiblatex
+  \renewcommand*{\bibfont}{\footnotesize}
+  \printbibliography[title={Referencias}]
+\else
+  \begingroup\footnotesize
+  \setlength{\bibsep}{2pt}
+  \bibliographystyle{abbrvnat}
+  \bibliography{bibfile}
+  \endgroup
+\fi
+\end{document}

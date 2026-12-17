@@ -1,0 +1,73 @@
+\begin{abstract}
+Se compararon dos redes MLP para predecir la flecha de vigas en voladizo, con un diseño experimental controlado y una referencia de Euler--Bernoulli. Se utilizaron 100 observaciones sintéticas agrupadas por viga. Se seleccionó el modelo de 64 neuronas por su menor error de validación; sin embargo, la referencia analítica presentó el menor error de test. Los resultados muestran la importancia del conocimiento físico y las limitaciones de generalización de las redes.
+\end{abstract}
+
+\section{Introducción}
+El objetivo fue evaluar el efecto del número de neuronas de una MLP en la predicción de flechas, manteniendo constantes las demás condiciones y comparando sus errores con una referencia física sin ajuste a los datos.
+
+\section{Desarrollo}
+\subsection{Diseño experimental y entrenamiento}
+El CSV contiene 20 vigas con cinco cargas cada una. Se usaron $L$, $b$, $h$ (m), $E$ (Pa) y $P$ (N) como entradas y la flecha $\delta$ (mm) como salida. Con semilla 2026 se realizó la división por \texttt{beam\_id}: 12 vigas/60 filas en train, 4/20 en validation y 4/20 en test, sin intersecciones. Se estandarizaron las entradas y la salida con media y desviación de train exclusivamente \citep{sklearn}.
+
+En PyTorch 2.16.0 (CPU) se entrenaron dos redes de una capa oculta, A ($5\to16\to1$, 113 parámetros) y B ($5\to64\to1$, 449 parámetros). Ambas utilizaron ReLU, Adam (tasa 0,003), 400 épocas/actualizaciones, lote completo de 60 filas, MSE estandarizado e inicialización con la misma semilla \citep{pytorch}. Se modificó únicamente el ancho de la capa oculta. Se fijó la selección por el menor RMSE de validation al final de las 400 épocas, sin consultar test.
+
+\subsection{Referencia analítica y resultados}
+Para el voladizo con carga puntual en el extremo se calculó la flecha de Euler--Bernoulli (E--B) a partir de las entradas, sin usar las etiquetas:
+\[
+ I=\frac{bh^3}{12},\qquad \delta_{EB}=1000\frac{PL^3}{3EI}\quad [\mathrm{mm}].
+\]
+El Cuadro~\ref{tab:metricas} presenta el MAE (media del error absoluto) y el RMSE (raíz de la media del error cuadrático), calculados en mm tras deshacer la estandarización de la salida.
+
+\begin{table}[H]
+\caption{MAE y RMSE en mm. Elaboración propia.}
+\label{tab:metricas}
+\centering\footnotesize
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{2}{c}{Train} & \multicolumn{2}{c}{Validation} & \multicolumn{2}{c}{Test}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Modelo & MAE & RMSE & MAE & RMSE & MAE & RMSE\\
+\midrule
+MLP A & 0,0171 & 0,0244 & 0,2460 & 0,3345 & 1,8110 & 3,3324\\
+MLP B & 0,0042 & 0,0064 & 0,1799 & 0,2298 & 1,8675 & 3,2582\\
+Euler--Bernoulli & 0,0162 & 0,0185 & 0,0176 & 0,0211 & 0,0367 & 0,0541\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\subsection{Análisis de los resultados}
+Se seleccionó B por su RMSE de validation (0,2298 mm), 31,3\% menor que el de A. La Figura~\ref{fig:curvas} muestra una brecha entre entrenamiento y validación. En test, B obtuvo un RMSE de 3,2582 mm frente a 3,3324 mm de A, aunque A presentó menor MAE. No se modificó la selección. El bajo error de entrenamiento no asegura generalización. E--B obtuvo el menor RMSE de test (0,0541 mm), al representar explícitamente la dependencia con $L^3$ y $EI$. Su omisión del cortante puede subestimar la flecha, especialmente en vigas poco esbeltas. Las etiquetas son sintéticas analíticas con cortante, no ensayos ni simulaciones ANSYS.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\linewidth]{curvas.png}
+\caption{RMSE por época (eje vertical logarítmico). Elaboración propia.}
+\label{fig:curvas}
+\end{figure}
+
+El Cuadro~\ref{tab:casos} muestra dos errores importantes de B en vigas distintas de test, seleccionados por error absoluto. El residual es la predicción menos la etiqueta.
+
+\begin{table}[H]
+\caption{Casos de error importante; flechas en mm. Elaboración propia.}
+\label{tab:casos}
+\centering\footnotesize
+\begin{tabular}{lrrrrrr}
+\toprule
+Caso & $L/h$ & $P$ (kN) & Etiqueta & MLP A & MLP B & E--B\\
+\midrule
+V045--C05 & 10,57 & 23,93 & 12,866 & 3,339 & 3,689 & 12,698\\
+V033--C05 & 9,25 & 16,94 & 4,434 & 2,751 & 2,732 & 4,410\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{V045--C05:} B subestimó en 9,177 mm y E--B en 0,169 mm. Su longitud (4,909 m) y carga superan los máximos de train, mientras que el ancho (0,247 m) y la altura (0,465 m) están por debajo de los mínimos. La mayor esbeltez y menor inercia amplifican la flecha.
+
+\textbf{V033--C05:} B subestimó en 1,702 mm y E--B en 0,024 mm; la longitud (4,816 m) y esbeltez (9,25) exceden los máximos de train (4,732 m y 7,71). Ambas etiquetas superan la máxima flecha de entrenamiento (2,271 mm), lo que explica parte del error por extrapolación.
+
+\section{Conclusiones y perspectivas}
+B fue preferible entre las MLP según validación, pero E--B resultó más preciso e interpretable para estos datos. La generalización no está garantizada fuera de los rangos de train: $L=2{,}307$--$4{,}732$ m, $b=0{,}256$--$0{,}449$ m, $h=0{,}475$--$0{,}760$ m, $E=27{,}31$--$36{,}91$ GPa y $P=3{,}39$--$23{,}74$ kN, ni para otros apoyos, secciones, cargas o regímenes no lineales. El test solo contiene cuatro vigas independientes, por lo que las métricas tienen incertidumbre. Se recomienda ampliar la diversidad de vigas antes de un uso predictivo.
+
+\noindent\textbf{Declaración de IA y reproducibilidad.} Se utilizó ChatGPT para asistir en la implementación, ejecución y redacción. Los valores se obtuvieron de la ejecución del notebook y se contrastaron con sus salidas, no con resultados generados por IA. Las semillas, particiones, versiones e hiperparámetros están en \texttt{metricas.json}.\par
+{\footnotesize\input{version.tex}}
