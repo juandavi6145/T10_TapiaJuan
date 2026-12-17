@@ -37,16 +37,16 @@ Euler--Bernoulli & 0,0162 & 0,0185 & 0,0176 & 0,0211 & 0,0367 & 0,0541\\
 
 \clearpage
 \subsection{Análisis de los resultados}
-Se seleccionó B por su RMSE de validation (0,2298 mm), 31,3\% menor que el de A. La Figura~\ref{fig:curvas} muestra una brecha entre entrenamiento y validación. En test, B obtuvo un RMSE de 3,2582 mm frente a 3,3324 mm de A, aunque A presentó menor MAE. No se modificó la selección. El bajo error de entrenamiento no asegura generalización. E--B obtuvo el menor RMSE de test (0,0541 mm), al representar explícitamente la dependencia con $L^3$ y $EI$. Su omisión del cortante puede subestimar la flecha, especialmente en vigas poco esbeltas. Las etiquetas son sintéticas analíticas con cortante, no ensayos ni simulaciones ANSYS.
+B se seleccionó por menor RMSE de validation (0,2298 mm; 31,3\% menor que A). Su mayor ancho permite aproximar relaciones no lineales; la brecha train--validation (Figura~\ref{fig:curvas}) sugiere riesgo de sobreajuste. En test, B obtuvo 3,2582 mm de RMSE frente a 3,3324 mm de A, aunque A tuvo menor MAE; no se cambió la decisión. E--B obtuvo 0,0541 mm de RMSE al incorporar la relación física con $L^3$ y $EI$. Es válido en flexión elástica lineal y omite el cortante, lo que puede subestimar flechas de vigas poco esbeltas. Las etiquetas son sintéticas con cortante, no ensayos ni simulaciones ANSYS.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.72\linewidth]{curvas.png}
+\includegraphics[width=0.70\linewidth]{curvas.png}
 \caption{RMSE por época (eje vertical logarítmico). Elaboración propia.}
 \label{fig:curvas}
 \end{figure}
 
-El Cuadro~\ref{tab:casos} muestra dos errores importantes de B en vigas distintas de test, seleccionados por error absoluto. El residual es la predicción menos la etiqueta.
+El Cuadro~\ref{tab:casos} muestra dos errores de B en vigas distintas de test, seleccionados por error absoluto; residual = predicción menos etiqueta.
 
 \begin{table}[H]
 \caption{Casos de error importante; flechas en mm. Elaboración propia.}
@@ -67,7 +67,7 @@ V033--C05 & 9,25 & 16,94 & 4,434 & 2,751 & 2,732 & 4,410\\
 \textbf{V033--C05:} B subestimó en 1,702 mm y E--B en 0,024 mm; la longitud (4,816 m) y esbeltez (9,25) exceden los máximos de train (4,732 m y 7,71). Ambas etiquetas superan la máxima flecha de entrenamiento (2,271 mm), lo que explica parte del error por extrapolación.
 
 \section{Conclusiones y perspectivas}
-B fue preferible entre las MLP según validación, pero E--B resultó más preciso e interpretable para estos datos. La generalización no está garantizada fuera de los rangos de train: $L=2{,}307$--$4{,}732$ m, $b=0{,}256$--$0{,}449$ m, $h=0{,}475$--$0{,}760$ m, $E=27{,}31$--$36{,}91$ GPa y $P=3{,}39$--$23{,}74$ kN, ni para otros apoyos, secciones, cargas o regímenes no lineales. El test solo contiene cuatro vigas independientes, por lo que las métricas tienen incertidumbre. Se recomienda ampliar la diversidad de vigas antes de un uso predictivo.
+B fue preferible según validación, pero E--B resultó más preciso e interpretable. No se garantiza generalización fuera de train: $L=2{,}307$--$4{,}732$ m, $b=0{,}256$--$0{,}449$ m, $h=0{,}475$--$0{,}760$ m, $E=27{,}31$--$36{,}91$ GPa y $P=3{,}39$--$23{,}74$ kN, ni para otros apoyos, secciones, cargas o regímenes no lineales. Una semilla y cuatro vigas de test limitan la certeza de las métricas. Se recomienda ampliar la diversidad de vigas.
 
 \noindent\textbf{Declaración de IA y reproducibilidad.} Se utilizó ChatGPT para asistir en la implementación, ejecución y redacción. Los valores se obtuvieron de la ejecución del notebook y se contrastaron con sus salidas, no con resultados generados por IA. Las semillas, particiones, versiones e hiperparámetros están en \texttt{metricas.json}.\par
 {\footnotesize\input{version.tex}}
